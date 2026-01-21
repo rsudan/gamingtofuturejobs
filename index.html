@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming-Based Skills Intelligence</title>
+    <style>
+        :root {
+            --primary: #3B82F6;
+            --primary-hover: #2563EB;
+            --bg: #F3F4F6;
+            --surface: #FFFFFF;
+            --text-main: #1F2937;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #F9FAFB;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: #F9FAFB;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+        }
+
+        .search-box {
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .template-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .template-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .template-card.active {
+            border-color: var(--primary);
+            background: #EFF6FF;
+        }
+
+        .template-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-main);
+        }
+
+        .template-meta {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #E5E7EB;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .btn-new-template {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-new-template:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Main Content */
+        .content-panel {
+            padding: 2rem;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .status-banner {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            display: none; /* Hidden by default */
+        }
+
+        .status-banner.active {
+            display: flex;
+        }
+
+        .status-banner.warning {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #FCD34D;
+        }
+
+        .status-banner.success {
+            background: #D1FAE5;
+            color: #065F46;
+            border: 1px solid #6EE7B7;
+        }
+
+        .config-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        /* Results */
+        .results-card {
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            display: none; /* Hidden by default */
+        }
+
+        .results-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #F9FAFB;
+        }
+
+        .results-actions button {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            color: var(--text-light);
+            margin-left: 0.5rem;
+        }
+
+        .results-actions button:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .results-body {
+            padding: 2rem;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        /* Markdown Styling inside Results */
+        .results-body h2 { font-size: 1.5rem; margin: 1.5rem 0 1rem; color: var(--text-main); }
+        .results-body h3 { font-size: 1.25rem; margin: 1.25rem 0 0.75rem; color: #4B5563; }
+        .results-body p { margin-bottom: 1rem; }
+        .results-body ul { margin-bottom: 1rem; padding-left: 1.5rem; }
+        .results-body li { margin-bottom: 0.5rem; }
+        .results-body strong { color: var(--text-main); font-weight: 600; }
+        
+        /* Sources Styling */
+        .sources-box {
+            margin-top: 2rem; 
+            padding: 1rem; 
+            background: #F3F4F6; 
+            border-radius: 8px; 
+            border-left: 4px solid var(--primary);
+        }
+        .sources-box h4 {
+            margin-bottom:0.5rem; 
+            font-size: 0.9rem; 
+            font-weight:600; 
+            color: var(--text-main);
+        }
+        .sources-box ul {
+            margin:0; 
+            padding-left: 1.2rem; 
+            font-size: 0.85rem;
+        }
+        .sources-box li {
+            margin-bottom: 0.25rem;
+        }
+        .sources-box a {
+            color: var(--primary); 
+            text-decoration: none;
+        }
+        .sources-box a:hover {
+            text-decoration: underline;
+        }
+
+        /* Spinner */
+        .loading-container {
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #E5E7EB;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            width: 100%;
+            max-width: 600px; /* Widened for prompt editor */
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh; /* Prevent overflow */
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto; /* Scrollable body */
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            background: #F9FAFB;
+            border-top: 1px solid var(--border);
+            border-radius: 0 0 12px 12px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-secondary:hover { background: #F3F4F6; }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--text-main);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .workspace { grid-template-columns: 1fr; }
+            .sidebar { display: none; } /* Mobile simplified view */
+            .sidebar.active { display: flex; position: fixed; inset: 0; z-index: 50; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="brand">
+                <h1>🌐 Skills Intel</h1>
+                <span class="brand-subtitle">Extrapolating Real-World Value from Gaming</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleSidebarMobile()" title="Templates (Mobile)">📂</button>
+                <button class="icon-btn" onclick="openSettings()" title="Settings & API Key">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Workspace -->
+        <main class="workspace">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <button class="btn-new-template" onclick="openTemplateModal()">
+                    <span>+</span> New Template
+                </button>
+                
+                <div class="sidebar-header">
+                    <span class="sidebar-title">Saved Analyses</span>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" class="search-input" placeholder="Filter templates..." oninput="filterTemplates(this.value)">
+                </div>
+
+                <div class="template-list" id="templateList">
+                    <!-- Templates injected here -->
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="content-panel">
+                <div id="apiStatus" class="status-banner warning">
+                    <!-- Message populated by JS -->
+                </div>
+
+                <!-- Input Config -->
+                <div class="config-card">
+                    <div class="section-header">Analysis Configuration</div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Analysis Objective</label>
+                            <select id="analysisType" class="form-control">
+                                <option value="emerging_jobs">Emerging Job Roles (Future Casting)</option>
+                                <option value="skills_transfer">Skills Transferability Audit</option>
+                                <option value="tech_impact">Tech & Tool Adoption</option>
+                                <option value="soft_skills">Soft Skills & Leadership Signals</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Time Horizon</label>
+                            <select id="timeHorizon" class="form-control">
+                                <option value="Immediate (0-2 years)">Immediate (0-2 years)</option>
+                                <option value="Near Future (2-5 years)">Near Future (2-5 years)</option>
+                                <option value="Long Term (5-10 years)">Long Term (5-10 years)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Game, Platform, or Genre</label>
+                            <input type="text" id="gameSector" class="form-control" placeholder="e.g. Roblox, Eve Online, Discord, FPS Games">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Real-World Sector (Optional)</label>
+                            <input type="text" id="targetSector" class="form-control" placeholder="e.g. Fintech, Healthcare, Remote Work">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Context</label>
+                        <textarea id="context" class="form-control" placeholder="Any specific angle? e.g. 'Focus on leadership skills for remote teams'"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn-primary" id="analyzeBtn" onclick="runAnalysis()">
+                            <span>✨</span> Run Intelligence Analysis
+                        </button>
+                        <button class="btn-secondary" id="discoveryBtn" onclick="runTrendDiscovery()" style="display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid var(--primary); color: var(--primary);">
+                            <span>🚀</span> Auto-Research Top Trends
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Area -->
+                <div id="resultsCard" class="results-card">
+                    <div class="results-header">
+                        <h3 style="font-weight: 600;">Analysis Report</h3>
+                        <div class="results-actions">
+                            <button onclick="copyToClipboard()">📋 Copy</button>
+                            <button onclick="saveCurrentAsTemplate()">💾 Save as Template</button>
+                        </div>
+                    </div>
+                    <div id="resultsContent" class="results-body">
+                        <!-- Markdown content goes here -->
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-container" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Consulting the Oracle... (Analyzing Gaming Signals)</p>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button class="icon-btn" onclick="closeModal('settingsModal')" style="border:none; width:auto;">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- API Key Section -->
+                <div class="form-group">
+                    <label>Gemini API Key</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="password" id="apiKeyInput" class="form-control" placeholder="AIzaSy...">
+                        <button class="btn-secondary" onclick="testApiKey()" title="Test Connection" style="padding: 0.75rem; min-width: 90px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                            Test ⚡
+                        </button>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.5rem;">
+                        Your key is stored locally in your browser. Get one at <a href="https://aistudio.google.com/" target="_blank" style="color:var(--primary)">Google AI Studio</a>.
+                    </p>
+                    <div id="connectionResult" style="margin-top:0.5rem; font-size:0.85rem; display:none;"></div>
+                </div>
+
+                <!-- Model Selection Section -->
+                <div class="form-group">
+                    <label>AI Model</label>
+                    <select id="modelSelect" class="form-control">
+                        <option value="gemini-2.5-flash-preview-09-2025">Gemini 2.5 Flash (Recommended - Fastest)</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (Better for complex reasoning)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Stable)</option>
+                    </select>
+                </div>
+
+                <hr style="border:0; border-top:1px solid var(--border); margin: 1.5rem 0;">
+
+                <!-- Prompt Management Section -->
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <label style="margin-bottom:0;">System Prompt Template</label>
+                        <button onclick="resetDefaultPrompt()" style="font-size: 0.75rem; color: var(--text-light); background:none; border:none; cursor:pointer; text-decoration: underline;">Reset to Default</button>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.5rem;">
+                        Edit the AI persona and logic. Use <code>{{GAME}}</code>, <code>{{TARGET}}</code>, <code>{{TYPE}}</code>, <code>{{TIME}}</code>, and <code>{{CONTEXT}}</code> as placeholders.
+                    </p>
+                    <textarea id="promptTemplateInput" class="form-control" style="font-family: monospace; font-size: 0.8rem; height: 200px; white-space: pre;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('settingsModal')">Cancel</button>
+                <button class="btn-primary" onclick="saveSettings()">Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Modal -->
+    <div class="modal-overlay" id="templateModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Save Analysis Template</h3>
+                <button class="icon-btn" onclick="closeModal('templateModal')" style="border:none; width:auto;">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Template Name</label>
+                    <input type="text" id="templateNameInput" class="form-control" placeholder="e.g. EVE Online -> Fintech">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('templateModal')">Cancel</button>
+                <button class="btn-primary" onclick="saveTemplateFromModal()">Save Template</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // --- Configuration & State ---
+        const CONFIG = {
+            API_KEY_KEY: 'gaming_intel_api_key',
+            TEMPLATES_KEY: 'gaming_intel_templates',
+            PROMPT_KEY: 'gaming_intel_prompt_template', 
+            MODEL_KEY: 'gaming_intel_model', // New key for model preference
+            DEFAULT_MODEL: 'gemini-2.5-flash-preview-09-2025'
+        };
+
+        // Default Prompt Template
+        const DEFAULT_PROMPT_TEMPLATE = `ROLE: You are an expert Futurist, Workforce Strategist, and Gaming Industry Analyst.
+
+TASK: Extrapolate real-world professional signals, job skills, and future market trends based on the mechanics and social dynamics of a specific gaming platform.
+
+REQUIREMENT: Support your analysis with real-world trends, reports, or data points where possible. Use credible sources.
+
+INPUT DATA:
+- Game/Platform: "{{GAME}}"
+- Target Real-World Sector: "{{TARGET}}"
+- Analysis Focus: "{{TYPE}}"
+- Time Horizon: "{{TIME}}"
+- User Context: "{{CONTEXT}}"
+
+STRICT GUIDELINES:
+1. DO NOT analyze "Game Development" jobs (coding games, designing art for games) unless specifically asked.
+2. FOCUS on the *Player* experience and the *Meta-Skills* acquired.
+3. EXAMPLE: If input is EVE Online, focus on spreadsheet management, corporate espionage, and economy management translating to Fintech or Logistics.
+
+OUTPUT FORMAT (Markdown):
+# Analysis Title
+
+## 1. Executive Summary
+Brief overview of the signal strength between this game and the real world.
+
+## 2. Core Mechanics Translated
+List 3 major mechanics in the game and their direct real-world professional equivalent.
+* **Game Mechanic**: [Name] -> **Real World Skill**: [Name]
+* *Explanation of the transfer.*
+
+## 3. Emerging Job Roles ({{TIME}})
+Identify 3-5 specific job titles that would value this background.
+* **Role**: [Title]
+* **Why**: Connection to the game.
+
+## 4. Skills Gap Analysis
+What is missing? What does the gamer need to learn to make these skills professional?
+
+## 5. Strategic Prediction
+A short paragraph on how this specific gaming trend will influence future workforce culture.`;
+
+        let state = {
+            templates: [],
+            lastResult: null,
+            promptTemplate: DEFAULT_PROMPT_TEMPLATE,
+            model: CONFIG.DEFAULT_MODEL
+        };
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTemplates();
+            loadPromptTemplate(); // Load custom prompt
+            loadModelPreference(); // Load custom model
+            
+            // Seed default templates if empty
+            if (state.templates.length === 0) {
+                seedDefaults();
+            }
+            renderTemplates();
+        });
+
+        // --- Core Analysis Logic ---
+        async function runAnalysis() {
+            const apiKey = localStorage.getItem(CONFIG.API_KEY_KEY);
+            if (!apiKey) {
+                showApiError();
+                openSettings();
+                return;
+            }
+
+            const game = document.getElementById('gameSector').value.trim();
+            if (!game) {
+                showToast("Please enter a Game or Platform to analyze", "warning");
+                return;
+            }
+
+            // UI State Update
+            setLoading(true);
+
+            // Gather inputs
+            const inputs = {
+                type: document.getElementById('analysisType').value,
+                time: document.getElementById('timeHorizon').value,
+                game: game,
+                target: document.getElementById('targetSector').value.trim(),
+                context: document.getElementById('context').value.trim()
+            };
+
+            const prompt = constructPrompt(inputs);
+
+            try {
+                const resultData = await callGemini(apiKey, prompt);
+                displayResults(resultData);
+                state.lastResult = resultData.text; // Store just text for clipboard
+                showToast("Analysis complete!", "success");
+            } catch (error) {
+                console.error(error);
+                showToast("Analysis failed: " + error.message, "error");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function runTrendDiscovery() {
+            const apiKey = localStorage.getItem(CONFIG.API_KEY_KEY);
+            if (!apiKey) {
+                showApiError();
+                openSettings();
+                return;
+            }
+
+            setLoading(true);
+
+            const prompt = `
+            ROLE: Expert Gaming Industry Analyst & Workforce Futurist.
+            
+            TASK: Research the top 3-4 gaming platforms with the highest global traction and cultural impact right now (e.g., Roblox, Fortnite, League of Legends, Mobile Gacha, etc.).
+            
+            REQUIREMENT: Use Google Search to find current data on traction and workforce trends. Cite your sources.
+            
+            FOR EACH PLATFORM, EXTRAPOLATE:
+            1. **The Core Loop**: Briefly explain the mechanics driving engagement.
+            2. **Workforce Translation**: What specific real-world job skills are being trained here? (e.g., Economy mgmt, spatial reasoning, async leadership).
+            3. **Future Job Signal**: Identify a specific job title of the future derived from this behavior.
+
+            OUTPUT FORMAT (Markdown):
+            # 🚀 Global Gaming Trends & Skills Report
+
+            ## [Platform Name]
+            * **Traction Signal**: Why it matters right now.
+            * **Hidden Skillset**: [Skill 1], [Skill 2]
+            * **Future Job Prediction**: [Job Title] - [Description]
+
+            ... (repeat for top 3)
+
+            ## Strategic Workforce Implication
+            A summary of how these combined trends will shape the general workforce in the next 5 years.
+            `;
+
+            try {
+                const resultData = await callGemini(apiKey, prompt);
+                displayResults(resultData);
+                state.lastResult = resultData.text;
+                showToast("Trend research complete!", "success");
+            } catch (error) {
+                console.error(error);
+                showToast("Research failed: " + error.message, "error");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function callGemini(apiKey, prompt) {
+            // Use selected model or default
+            const model = state.model || CONFIG.DEFAULT_MODEL;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ google_search: {} }] // Enable Google Search Grounding
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error?.message || 'API Error');
+            }
+
+            const data = await response.json();
+            const candidate = data.candidates?.[0];
+            
+            if (!candidate) throw new Error("No response content generated");
+            
+            const text = candidate.content?.parts?.[0]?.text || "No text generated.";
+            
+            // Extract Grounding Sources
+            const attributions = candidate.groundingMetadata?.groundingAttributions || [];
+            const extractedSources = attributions
+                .filter(a => a.web?.uri && a.web?.title)
+                .map(a => ({ uri: a.web.uri, title: a.web.title }));
+            
+            // Remove duplicates based on URI
+            const uniqueSources = Array.from(new Map(extractedSources.map(item => [item.uri, item])).values());
+
+            return { text, sources: uniqueSources };
+        }
+
+        function displayResults(resultData) {
+            const { text: markdown, sources } = resultData;
+            const container = document.getElementById('resultsContent');
+            const card = document.getElementById('resultsCard');
+            
+            // Simple Markdown Parser
+            let html = markdown
+                .replace(/^# (.*$)/gim, '<h2>$1</h2>')
+                .replace(/^## (.*$)/gim, '<h3>$1</h3>')
+                .replace(/^\* \*\*(.*?)\*\*: (.*$)/gim, '<ul><li><strong>$1</strong>: $2</li></ul>')
+                .replace(/^\* (.*$)/gim, '<ul><li>$1</li></ul>')
+                .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+                .replace(/\n/gim, '<br>');
+            
+            // Cleanup adjacent ULs
+            html = html.replace(/<\/ul><br><ul>/gim, '');
+
+            // Append Sources Section
+            if (sources && sources.length > 0) {
+                html += '<div class="sources-box">';
+                html += '<h4>📚 Verified Sources</h4>';
+                html += '<ul>';
+                sources.forEach(s => {
+                    html += `<li><a href="${s.uri}" target="_blank">${s.title}</a></li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            container.innerHTML = html;
+            card.style.display = 'block';
+            
+            // Scroll to results
+            card.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function seedDefaults() {
+            state.templates = [
+                { id: '1', name: 'MMO Economy -> Fintech', game: 'EVE Online / WoW', type: 'skills_transfer', target: 'Finance' },
+                { id: '2', name: 'Raid Leading -> Agile Mgmt', game: 'MMORPG Raids', type: 'soft_skills', target: 'Project Management' },
+                { id: '3', name: 'Sims -> Architecture', game: 'The Sims / Cities Skylines', type: 'emerging_jobs', target: 'Urban Planning' }
+            ];
+            saveTemplates();
+        }
+
+        function loadTemplates() {
+            const stored = localStorage.getItem(CONFIG.TEMPLATES_KEY);
+            if (stored) state.templates = JSON.parse(stored);
+        }
+
+        function saveTemplates() {
+            localStorage.setItem(CONFIG.TEMPLATES_KEY, JSON.stringify(state.templates));
+        }
+
+        function renderTemplates(filter = '') {
+            const list = document.getElementById('templateList');
+            list.innerHTML = '';
+            
+            const filtered = state.templates.filter(t => t.name.toLowerCase().includes(filter.toLowerCase()));
+
+            filtered.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'template-card';
+                div.onclick = () => loadTemplateToForm(t);
+                div.innerHTML = `
+                    <div class="template-name">${t.name}</div>
+                    <div class="template-meta">
+                        <span class="badge">${t.game}</span>
+                        <span class="badge" style="background:#DBEAFE; color:#1E40AF">${t.type}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function loadTemplateToForm(template) {
+            document.getElementById('gameSector').value = template.game;
+            document.getElementById('analysisType').value = template.type;
+            if(template.target) document.getElementById('targetSector').value = template.target;
+            
+            // Visual feedback
+            const cards = document.querySelectorAll('.template-card');
+            cards.forEach(c => c.classList.remove('active'));
+            
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        }
+
+        function saveCurrentAsTemplate() {
+            const game = document.getElementById('gameSector').value;
+            if(!game) return showToast("Nothing to save", "error");
+            document.getElementById('templateNameInput').value = `${game} Analysis`;
+            openModal('templateModal');
+        }
+
+        function saveTemplateFromModal() {
+            const name = document.getElementById('templateNameInput').value;
+            const newTemplate = {
+                id: Date.now().toString(),
+                name: name,
+                game: document.getElementById('gameSector').value,
+                target: document.getElementById('targetSector').value,
+                type: document.getElementById('analysisType').value
+            };
+            
+            state.templates.unshift(newTemplate);
+            saveTemplates();
+            renderTemplates();
+            closeModal('templateModal');
+            showToast("Template saved", "success");
+        }
+
+        function filterTemplates(val) {
+            renderTemplates(val);
+        }
+
+        function setLoading(isLoading) {
+            const btns = document.querySelectorAll('button');
+            btns.forEach(b => b.disabled = isLoading);
+            
+            document.getElementById('loadingState').style.display = isLoading ? 'flex' : 'none';
+            if(isLoading) document.getElementById('resultsCard').style.display = 'none';
+        }
+
+        function showApiError() {
+             const banner = document.getElementById('apiStatus');
+             banner.innerHTML = '⚠️ API Key Missing. Click the settings gear (⚙️) to configure.';
+             banner.classList.add('active');
+        }
+
+        function constructPrompt(inputs) {
+            let prompt = state.promptTemplate;
+            
+            // Safe replacement of handlebars-style placeholders
+            prompt = prompt.replace(/{{GAME}}/g, inputs.game || '');
+            prompt = prompt.replace(/{{TARGET}}/g, inputs.target || 'General Cross-Industry Application');
+            prompt = prompt.replace(/{{TYPE}}/g, inputs.type || '');
+            prompt = prompt.replace(/{{TIME}}/g, inputs.time || '');
+            prompt = prompt.replace(/{{CONTEXT}}/g, inputs.context || '');
+
+            return prompt;
+        }
+
+        // --- Settings & Utils ---
+        function openSettings() {
+            const key = localStorage.getItem(CONFIG.API_KEY_KEY) || '';
+            document.getElementById('apiKeyInput').value = key;
+            document.getElementById('promptTemplateInput').value = state.promptTemplate;
+            document.getElementById('modelSelect').value = state.model; // Set model dropdown
+            document.getElementById('connectionResult').style.display = 'none';
+            openModal('settingsModal');
+        }
+
+        async function testApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            const resultDiv = document.getElementById('connectionResult');
+            // Use currently selected model in dropdown for test to ensure it works
+            const selectedModel = document.getElementById('modelSelect').value; 
+            
+            if (!key) {
+                showToast("Please enter a key first", "warning");
+                return;
+            }
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span class="spinner" style="width:12px; height:12px; border-width:2px; display:inline-block; margin-bottom:0;"></span> Testing...';
+            resultDiv.className = '';
+
+            try {
+                // Manually call API with the specific selected model to test permission
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${key}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: "Ping" }] }] })
+                });
+
+                if (!response.ok) throw new Error("API Verification Failed");
+
+                resultDiv.innerHTML = `✅ Connected to ${selectedModel}!`;
+                resultDiv.style.color = 'var(--success)';
+            } catch (e) {
+                resultDiv.innerHTML = '❌ Connection Failed: ' + (e.message || 'Unknown Error');
+                resultDiv.style.color = 'var(--danger)';
+            }
+        }
+
+        function loadPromptTemplate() {
+            const stored = localStorage.getItem(CONFIG.PROMPT_KEY);
+            state.promptTemplate = stored ? stored : DEFAULT_PROMPT_TEMPLATE;
+        }
+
+        function loadModelPreference() {
+            const stored = localStorage.getItem(CONFIG.MODEL_KEY);
+            state.model = stored ? stored : CONFIG.DEFAULT_MODEL;
+        }
+
+        function resetDefaultPrompt() {
+            if(confirm("Reset prompt template to default?")) {
+                document.getElementById('promptTemplateInput').value = DEFAULT_PROMPT_TEMPLATE;
+            }
+        }
+
+        function saveSettings() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            const customPrompt = document.getElementById('promptTemplateInput').value;
+            const selectedModel = document.getElementById('modelSelect').value;
+
+            if (key) {
+                localStorage.setItem(CONFIG.API_KEY_KEY, key);
+                checkApiStatus();
+            }
+            
+            // Save Prompt
+            localStorage.setItem(CONFIG.PROMPT_KEY, customPrompt);
+            state.promptTemplate = customPrompt;
+
+            // Save Model
+            localStorage.setItem(CONFIG.MODEL_KEY, selectedModel);
+            state.model = selectedModel;
+
+            closeModal('settingsModal');
+            showToast("Configuration saved", "success");
+        }
+
+        function checkApiStatus() {
+            const key = localStorage.getItem(CONFIG.API_KEY_KEY);
+            const banner = document.getElementById('apiStatus');
+            if (key) {
+                banner.classList.remove('active');
+            } else {
+                // banner.classList.add('active'); // Don't auto-show on check, only on error
+            }
+        }
+
+        // --- Modals & UX ---
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function openTemplateModal() {
+            document.getElementById('templateNameInput').value = '';
+            openModal('templateModal');
+        }
+
+        function toggleSidebarMobile() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        function copyToClipboard() {
+            if (!state.lastResult) return;
+            navigator.clipboard.writeText(state.lastResult);
+            showToast("Report copied to clipboard", "success");
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            let icon = 'ℹ️';
+            if (type === 'success') icon = '✅';
+            if (type === 'error') icon = '❌';
+            if (type === 'warning') icon = '⚠️';
+
+            toast.innerHTML = `<span>${icon}</span> ${msg}`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
